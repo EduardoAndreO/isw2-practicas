@@ -16,3 +16,5 @@ jobs:
         run: node practica-4/fiados.test.js
       - name: Tests Práctica 5 (planilla enfermo/sano)
         run: node practica-5/enfermo.test.js
+      - name: Tests Práctica 9 (abonos)
+        run: node practica-9/abonos.test.js
