@@ -33,20 +33,8 @@ function calc(empleado) {
   return { bruto, deducciones, neto, recibo };
 }
 
-function calcTodos(lista) {
-  let total = 0;
-  for (let i = 0; i < lista.length; i++) {
-    let x = 0;
-    if (lista[i].t == 'fijo') {
-      x = lista[i].s;
-    } else if (lista[i].t == 'hora') {
-      x = lista[i].h * lista[i].s;
-    } else if (lista[i].t == 'comision') {
-      x = lista[i].s + lista[i].v * 0.03;
-    }
-    total = total + calc(lista[i]).neto;
-  }
-  return total;
+function calcTodos(empleados) {
+  return empleados.reduce((total, empleado) => total + calc(empleado).neto, 0);
 }
 
 module.exports = { calc, calcTodos };
