@@ -7,22 +7,19 @@ const TASA_DEDUCCION_BASE = 0.035;
 const UMBRAL_TRAMO_ALTO = 15000;
 const TASA_TRAMO_ALTO = 0.1;
 
-function calcularBruto({ t: tipo, s: salario, h: horas, v: ventas }) {
-  let bruto = 0;
-  if (tipo === 'fijo') {
-    bruto = salario;
-    if (horas > HORAS_BASE_MES) {
-      bruto += (horas - HORAS_BASE_MES) * (salario / HORAS_BASE_MES) * RECARGO_EXTRA_FIJO;
-    }
-  } else if (tipo === 'hora') {
-    bruto = horas * salario;
-    if (horas > HORAS_BASE_MES) {
-      bruto += (horas - HORAS_BASE_MES) * salario * RECARGO_EXTRA_HORA;
-    }
-  } else if (tipo === 'comision') {
-    bruto = salario + ventas * TASA_COMISION;
-  }
-  return bruto;
+const pagoHorasExtra = (horas, valorHora, recargo) =>
+  Math.max(0, horas - HORAS_BASE_MES) * valorHora * recargo;
+
+// Agregar un tipo de contrato = agregar una entrada; no se edita calcularBruto.
+const calculadorasBruto = {
+  fijo: ({ s, h }) => s + pagoHorasExtra(h, s / HORAS_BASE_MES, RECARGO_EXTRA_FIJO),
+  hora: ({ s, h }) => h * s + pagoHorasExtra(h, s, RECARGO_EXTRA_HORA),
+  comision: ({ s, v }) => s + v * TASA_COMISION,
+};
+
+function calcularBruto(empleado) {
+  const calcular = calculadorasBruto[empleado.t];
+  return calcular ? calcular(empleado) : 0;
 }
 
 function calcularDeducciones(bruto) {
