@@ -39,5 +39,31 @@ test('no cobra mora con 0 días vencidos', () => {
   assertEqual(mora, 0);
 });
 
+test('monto 0 no genera mora aunque esté vencido', () => {
+  const monto = 0;
+  const mora = calcularMora(monto, 30);
+  assertEqual(mora, 0);
+});
+
+test('lanza error si el monto es negativo', () => {
+  const montoNegativo = -100;
+  assertThrows(() => calcularMora(montoNegativo, 5));
+});
+
+test('lanza error si los días no son un número', () => {
+  const diasTexto = 'diez';
+  assertThrows(() => calcularMora(500, diasTexto));
+});
+
+test('lanza error si los días son NaN', () => {
+  const dias = NaN;
+  assertThrows(() => calcularMora(500, dias));
+});
+
+test('días negativos (pago adelantado) no generan mora', () => {
+  const mora = calcularMora(800, -3);
+  assertEqual(mora, 0);
+});
+
 console.log(`\n${pasaron} pasaron, ${fallaron} fallaron`);
 if (fallaron > 0) process.exit(1);
