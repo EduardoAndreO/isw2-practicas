@@ -16,7 +16,7 @@ Antes de pedir código escribí 5 tests en `abonos.test.js` (commit `test(practi
 | Abono negativo | 1000, [200, -50] | error |
 | Abono no numérico | 1000, ['200'] | error |
 
-## 2. Prompts clave
+## 2. Prompts clave (reconstruidos de la sesión, no son citas literales)
 
 1. > "En `practica-4/fiados.js` agregá `calcularMoraConAbonos(monto, abonos, diasVencidos)`. Los abonos se restan del monto antes de calcular la mora con `calcularMora`. El contrato está en `practica-9/abonos.test.js`; no modifiques los tests."
 2. > "Corré `node practica-9/abonos.test.js` y explicá cada test que falle."
