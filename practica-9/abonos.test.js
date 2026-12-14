@@ -11,8 +11,13 @@ function test(nombre, fn) {
 function assertEqual(actual, esperado) {
   if (actual !== esperado) throw new Error(`esperado ${esperado}, recibido ${actual}`);
 }
-function assertThrows(fn) {
-  try { fn(); } catch (e) { return; }
+function assertThrows(fn, mensajeEsperado) {
+  try { fn(); } catch (e) {
+    if (mensajeEsperado && !e.message.includes(mensajeEsperado)) {
+      throw new Error(`lanzó otro error: "${e.message}"`);
+    }
+    return;
+  }
   throw new Error('se esperaba que lanzara un error');
 }
 // ------------------------------------------------
@@ -31,11 +36,11 @@ test('si los abonos cubren todo el saldo no hay mora', () => {
 });
 
 test('un abono negativo lanza error', () => {
-  assertThrows(() => calcularMoraConAbonos(1000, [200, -50], 10));
+  assertThrows(() => calcularMoraConAbonos(1000, [200, -50], 10), 'abonos');
 });
 
 test('un abono no numérico lanza error', () => {
-  assertThrows(() => calcularMoraConAbonos(1000, ['200'], 10));
+  assertThrows(() => calcularMoraConAbonos(1000, ['200'], 10), 'abonos');
 });
 
 console.log(`\n${pasaron} pasaron, ${fallaron} fallaron`);
