@@ -16,4 +16,11 @@ function calcularMora(monto, diasVencidos) {
   return diasVencidos > 0 ? monto * TASA_MORA : 0;
 }
 
-module.exports = { calcularMora };
+function calcularMoraConAbonos(monto, abonos, diasVencidos) {
+  let saldo = monto;
+  for (const a of abonos) saldo -= a;
+  if (saldo < 0) saldo = 0;
+  return calcularMora(saldo, diasVencidos);
+}
+
+module.exports = { calcularMora, calcularMoraConAbonos };
