@@ -7,8 +7,7 @@ const TASA_DEDUCCION_BASE = 0.035;
 const UMBRAL_TRAMO_ALTO = 15000;
 const TASA_TRAMO_ALTO = 0.1;
 
-function calc(empleado) {
-  const { n: nombre, t: tipo, s: salario, h: horas, v: ventas } = empleado;
+function calcularBruto({ t: tipo, s: salario, h: horas, v: ventas }) {
   let bruto = 0;
   if (tipo === 'fijo') {
     bruto = salario;
@@ -23,12 +22,24 @@ function calc(empleado) {
   } else if (tipo === 'comision') {
     bruto = salario + ventas * TASA_COMISION;
   }
-  let deducciones = bruto * TASA_DEDUCCION_BASE;
-  if (bruto > UMBRAL_TRAMO_ALTO) {
-    deducciones += (bruto - UMBRAL_TRAMO_ALTO) * TASA_TRAMO_ALTO;
-  }
+  return bruto;
+}
+
+function calcularDeducciones(bruto) {
+  const excedente = Math.max(0, bruto - UMBRAL_TRAMO_ALTO);
+  return bruto * TASA_DEDUCCION_BASE + excedente * TASA_TRAMO_ALTO;
+}
+
+function formatearRecibo(nombre, { bruto, deducciones, neto }) {
+  const lempiras = (monto) => `L ${monto.toFixed(2)}`;
+  return `${nombre} | bruto: ${lempiras(bruto)} | deducciones: ${lempiras(deducciones)} | neto: ${lempiras(neto)}`;
+}
+
+function calc(empleado) {
+  const bruto = calcularBruto(empleado);
+  const deducciones = calcularDeducciones(bruto);
   const neto = bruto - deducciones;
-  const recibo = `${nombre} | bruto: L ${bruto.toFixed(2)} | deducciones: L ${deducciones.toFixed(2)} | neto: L ${neto.toFixed(2)}`;
+  const recibo = formatearRecibo(empleado.n, { bruto, deducciones, neto });
   console.log(recibo);
   return { bruto, deducciones, neto, recibo };
 }
