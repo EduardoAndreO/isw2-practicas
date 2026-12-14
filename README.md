@@ -16,6 +16,6 @@ Repositorio de evidencias y entregas del curso.
 4. [Práctica 4 — Tu primera suite de tests](practica-4/evidencia.md)
 5. [Práctica 5 — Del código enfermo al sano](practica-5/diagnostico.md)
 6. [Práctica 6 — Diagrama C4](practica-6/arquitectura.md)
-7. Práctica 7 — Pendiente
+7. [Práctica 7 — Primer ADR](practica-7/adr-001-arquitectura.md)
 8. Práctica 8 — Pendiente
 9. Práctica 9 — Pendiente
