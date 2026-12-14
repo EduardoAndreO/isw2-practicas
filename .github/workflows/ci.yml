@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests Práctica 4 (fiados)
+        run: node practica-4/fiados.test.js
+      - name: Tests Práctica 5 (planilla enfermo/sano)
+        run: node practica-5/enfermo.test.js
