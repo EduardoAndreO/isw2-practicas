@@ -32,17 +32,17 @@ function formatearRecibo(nombre, { bruto, deducciones, neto }) {
   return `${nombre} | bruto: ${lempiras(bruto)} | deducciones: ${lempiras(deducciones)} | neto: ${lempiras(neto)}`;
 }
 
-function calc(empleado) {
+function calc(empleado, registrar = console.log) {
   const bruto = calcularBruto(empleado);
   const deducciones = calcularDeducciones(bruto);
   const neto = bruto - deducciones;
   const recibo = formatearRecibo(empleado.n, { bruto, deducciones, neto });
-  console.log(recibo);
+  registrar(recibo);
   return { bruto, deducciones, neto, recibo };
 }
 
-function calcTodos(empleados) {
-  return empleados.reduce((total, empleado) => total + calc(empleado).neto, 0);
+function calcTodos(empleados, registrar = console.log) {
+  return empleados.reduce((total, empleado) => total + calc(empleado, registrar).neto, 0);
 }
 
 module.exports = { calc, calcTodos };
