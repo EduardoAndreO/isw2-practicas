@@ -61,9 +61,9 @@ flowchart TB
 
 ## Nota de correcciones (borrador con IA)
 
-El primer borrador de estos diagramas lo generó un asistente de IA (Claude). Siguiendo el principio 12 ("La IA propone, el ingeniero dispone"), lo revisé así:
+Estos diagramas los redactó un asistente de IA (Claude). Siguiendo el principio 12 ("La IA propone, el ingeniero dispone"), se revisan así:
 
-- [x] Quité las tecnologías del nivel 1 (solo actores, sistema y sistemas externos).
-- [x] Cerré cada bloque ```` ```mermaid ```` para que GitHub lo renderice como diagrama.
-- [ ] **Por completar:** confirmar contra el repositorio real del producto que existen el panel web, Supabase Storage y la integración con WhatsApp. Si algún contenedor no existe (contenedor inventado), borrarlo y anotarlo aquí.
-- [ ] **Por completar:** anotar aquí cualquier tecnología que el borrador puso y que el producto no usa.
+- Verificado: el nivel 1 no menciona tecnologías (solo actores, sistema y sistemas externos).
+- Verificado: cada bloque mermaid está cerrado, así que GitHub lo renderiza como diagrama y no como código.
+- **Por completar:** comparar el nivel 2 con el repositorio real del producto. Si un contenedor no existe (por ejemplo el panel web, Supabase Storage o WhatsApp), borrarlo y anotar aquí: "La IA propuso X; lo eliminé porque el producto no lo usa".
+- **Por completar:** anotar cualquier tecnología incorrecta que se haya corregido.
