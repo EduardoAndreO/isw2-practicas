@@ -1,69 +1,67 @@
 # Práctica 6 — Diagrama C4 del sistema
 
-**Sistema:** app de catálogo y pedidos de sangrías (el producto del Proyecto final; el componente `HomeScreen` de la Práctica 1 pertenece a esta app).
-
-> ⚠️ **Suposiciones por confirmar:** el backend en Supabase, los pedidos por WhatsApp y el panel de administración son supuestos de este borrador. Si tu stack real es otro, cambiá los nombres y las tecnologías del nivel 2 (ver "Nota de correcciones" al final).
+**Sistema:** Sunshine Garden, el producto del Proyecto final ([repositorio](https://github.com/EduardoAndreO/Sunshine-Garden_Plataforma-Educativa) · [sitio](https://sunshine-garden-lyart.vercel.app)).
+Es una PWA que reemplaza los libros administrativos escritos a mano del CEPB Dr. Miguel Paz Barahona (San Pedro Sula) por un solo registro, del que se derivan los reportes oficiales, como el Parte Mensual.
 
 ## Nivel 1 — Contexto
 
 ```mermaid
 flowchart TB
-    cliente["👤 Cliente<br/>Persona que ve el catálogo y hace pedidos"]
-    admin["👤 Administrador del negocio<br/>Gestiona productos, precios y pedidos"]
-    sistema["🍷 App de sangrías<br/>Muestra el catálogo y recibe pedidos"]
-    mensajeria["📱 Servicio de mensajería<br/>Confirma pedidos al cliente"]
+    directora["👩‍🏫 Directora y docente<br/>[Persona]<br/>Registra datos y genera reportes"]
+    asistente["🧑‍🏫 Asistente<br/>[Persona]<br/>Registra y consulta"]
+    sg["🌻 Sunshine Garden<br/>[Sistema]<br/>Registro único del jardín"]
+    distrital["🏛️ Dirección Distrital<br/>[Organización externa]<br/>Recibe reportes firmados y sellados"]
+    oficial["🗂️ Plataforma oficial de matrícula<br/>[Sistema externo]<br/>Matrícula de la Secretaría de Educación"]
 
-    cliente -- "Consulta el catálogo y pide" --> sistema
-    admin -- "Actualiza productos y atiende pedidos" --> sistema
-    sistema -- "Envía confirmación del pedido" --> mensajeria
-    mensajeria -- "Notifica" --> cliente
+    directora -- "Registra alumnos, movimientos y bienes" --> sg
+    asistente -- "Registra y consulta" --> sg
+    sg -- "Parte Mensual e informes impresos" --> distrital
+    directora -. "Consulta de referencia, sin integración" .-> oficial
 ```
 
 **Justificación (2 decisiones con atributos de calidad):**
-1. Elegí que el sistema sea uno solo para cliente y administrador, porque priorizo la **simplicidad y mantenibilidad** sobre la **separación de despliegues**.
-2. Un negocio pequeño no justifica dos productos distintos.
-3. Elegí delegar las notificaciones a un servicio de mensajería externo, porque priorizo la **fiabilidad de la entrega** sobre el **control total**.
-4. Construir mensajería propia sería más caro y menos confiable que usar un proveedor.
+1. Elegí un **registro único** del que se derivan todos los reportes, porque priorizo la **integridad de los datos** sobre la **libertad de cada libro**.
+2. En papel, la matrícula dice 22 alumnos y el Parte Mensual 21: copiar el mismo dato a mano entre siete libros produce inconsistencias.
+3. Elegí **no integrarme** con la plataforma oficial de matrícula, porque priorizo la **simplicidad y el alcance alcanzable** sobre la **automatización total**.
+4. Una integración con un sistema del Estado depende de permisos y de una API que no controlo; el sistema genera el documento impreso y la directora lo firma y sella, como exige la norma.
 5. El nivel 1 no nombra tecnologías a propósito: describe personas, sistema y dependencias externas.
 
 ## Nivel 2 — Contenedores
 
 ```mermaid
 flowchart TB
-    cliente["👤 Cliente"]
-    admin["👤 Administrador"]
+    usuarias["👩‍🏫 Usuarias<br/>[Persona]<br/>Celular Android o PC"]
 
-    subgraph sistema["App de sangrías"]
-        movil["📱 App móvil<br/>[React Native + Expo, i18next]<br/>Catálogo multilenguaje y carrito"]
-        panel["🖥️ Panel web de administración<br/>[React + Vite]<br/>CRUD de productos y pedidos"]
-        api["⚙️ API de datos y autenticación<br/>[Supabase: PostgREST + Auth]<br/>Reglas de acceso (RLS)"]
-        db[("🗄️ Base de datos<br/>[PostgreSQL]<br/>Productos, pedidos, usuarios")]
-        storage["🖼️ Almacenamiento de imágenes<br/>[Supabase Storage]<br/>Fotos de productos"]
+    subgraph sg["Sunshine Garden"]
+        pwa["📱 PWA<br/>[Vite + JavaScript, Service Worker]<br/>Páginas, dominio y casos de uso en el navegador"]
+        api["⚙️ API /api/*<br/>[Vercel Functions, Node 22]<br/>Adaptadores HTTP; hoy: /api/health"]
+        auth["🔐 Autenticación<br/>[Supabase Auth]<br/>Sesión y roles admin / editora"]
+        db[("🗄️ Base de datos<br/>[PostgreSQL en Supabase + RLS]<br/>Registro único, eventos, auditoría")]
+        fotos["🖼️ Fotos<br/>[Supabase Storage, bucket privado]<br/>URLs firmadas de corta duración"]
     end
 
-    mensajeria["📱 Servicio de mensajería<br/>[API de WhatsApp Business]"]
-
-    cliente -- "Usa" --> movil
-    admin -- "Usa [HTTPS]" --> panel
-    movil -- "Lee catálogo, crea pedidos [HTTPS/JSON]" --> api
-    panel -- "Gestiona datos [HTTPS/JSON]" --> api
-    movil -- "Descarga imágenes [HTTPS]" --> storage
-    api -- "Lee y escribe [SQL]" --> db
-    api -- "Envía confirmación [HTTPS]" --> mensajeria
+    usuarias -- "Usa [HTTPS]" --> pwa
+    pwa -- "Inicia sesión" --> auth
+    pwa -- "Lee y escribe [supabase-js, sujeto a RLS]" --> db
+    pwa -- "Llama [HTTPS + JWT]" --> api
+    api -- "Consulta [SQL]" --> db
+    pwa -- "Sube y lee fotos [URLs firmadas]" --> fotos
 ```
 
 **Justificación (2 decisiones con atributos de calidad):**
-1. Elegí un backend gestionado (Supabase) en lugar de una API propia, porque priorizo la **productividad y el costo** sobre la **flexibilidad**.
-2. Auth, API y almacenamiento vienen resueltos; acepto quedar atado al proveedor (lock-in).
-3. Elegí reglas RLS en la base de datos para la autorización, porque priorizo la **seguridad** sobre el **rendimiento**.
-4. Aunque el cliente móvil hable directo con la API, no puede leer pedidos de otros usuarios; el costo es evaluar políticas en cada consulta.
-5. Con la dependencia hacia adentro (principio 9), la app no conoce la base de datos: solo conoce la API.
+1. Elegí un **monolito modular en capas** (dominio → casos de uso → infraestructura) sobre un backend gestionado, porque priorizo la **mantenibilidad** sobre la **flexibilidad de escalar por partes**.
+2. Una sola persona mantiene el sistema; con las dependencias hacia adentro (principio 9), el dominio no importa Supabase y se prueba con repositorios en memoria.
+3. Elegí que la **seguridad viva en la base de datos (RLS por rol)** y no solo en la interfaz, porque priorizo la **seguridad** sobre el **rendimiento**.
+4. Los datos de niños son sensibles: aunque alguien llame a la base directamente, las políticas RLS limitan qué puede leer cada rol, y `/api/*` verifica el JWT (401/403).
+5. El costo es evaluar políticas en cada consulta y probarlas aparte; por eso las migraciones se aplican dos veces en un PostgreSQL efímero del CI.
 
 ## Nota de correcciones (borrador con IA)
 
-Estos diagramas los redactó un asistente de IA (Claude). Siguiendo el principio 12 ("La IA propone, el ingeniero dispone"), se revisan así:
+El primer borrador de esta práctica lo hizo un asistente de IA (Claude) **sin conocer el producto**, y lo corregí contra el repositorio real (principio 12: "La IA propone, el ingeniero dispone"):
 
-- Verificado: el nivel 1 no menciona tecnologías (solo actores, sistema y sistemas externos).
-- Verificado: cada bloque mermaid está cerrado, así que GitHub lo renderiza como diagrama y no como código.
-- **Por completar:** comparar el nivel 2 con el repositorio real del producto. Si un contenedor no existe (por ejemplo el panel web, Supabase Storage o WhatsApp), borrarlo y anotar aquí: "La IA propuso X; lo eliminé porque el producto no lo usa".
-- **Por completar:** anotar cualquier tecnología incorrecta que se haya corregido.
+- **Sistema equivocado:** la IA supuso que el producto era la app de sangrías de la Práctica 1. Ese era un proyecto anterior; el Proyecto final es Sunshine Garden. Reescribí los dos niveles.
+- **Tecnologías no usadas:** el borrador ponía React Native + Expo, i18next y React para el panel. Sunshine Garden usa Vite con JavaScript sin framework (multi-página) y Vercel Functions. Las eliminé.
+- **Contenedores inventados:** el borrador tenía un "panel web de administración" separado y una integración con la "API de WhatsApp Business". No existen: la administración es una página más de la misma PWA (`admin.html`) y no hay mensajería. Los eliminé.
+- **Sistema externo faltante:** el borrador no tenía a la Dirección Distrital, que es quien recibe los reportes. La agregué en el nivel 1.
+- **Contenedor exagerado en la documentación del producto:** `docs/arquitectura.md` del producto describe la API con un endpoint de Parte Mensual, pero hoy `api/` solo tiene `health.js`. En este diagrama la API dice "hoy: /api/health", para no documentar algo que todavía no existe.
+- **Omitido a propósito:** la cola offline (IndexedDB) vive dentro de la PWA y sigue pendiente según el ADR-003 del producto, así que no es un contenedor aparte.
