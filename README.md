@@ -18,4 +18,4 @@ Repositorio de evidencias y entregas del curso.
 6. [Práctica 6 — Diagrama C4](practica-6/arquitectura.md)
 7. [Práctica 7 — Primer ADR](practica-7/adr-001-arquitectura.md)
 8. [Práctica 8 — Pipeline verde + URL viva](practica-8/evidencia.md)
-9. Práctica 9 — Pendiente
+9. [Práctica 9 — Sesión agéntica documentada](practica-9/bitacora.md)
