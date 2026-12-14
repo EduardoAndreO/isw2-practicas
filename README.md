@@ -12,7 +12,7 @@ Repositorio de evidencias y entregas del curso.
 
 1. [Práctica 1 — Limpieza de código](practica-1/limpieza.md)
 2. [Práctica 2 — Flujos de ramas](practica-2/flujo.md)
-3. Práctica 3 — Pendiente
+3. [Práctica 3 — Refactor SOLID](practica-3/notas.md)
 4. Práctica 4 — Pendiente
 5. Práctica 5 — Pendiente
 6. Práctica 6 — Pendiente
