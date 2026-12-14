@@ -1,4 +1,4 @@
-// Cálculo de planilla de una tienda (versión en refactor).
+// Cálculo de planilla de una tienda (versión sana).
 const HORAS_BASE_MES = 160;
 const RECARGO_EXTRA_FIJO = 1.25;
 const RECARGO_EXTRA_HORA = 0.25;
